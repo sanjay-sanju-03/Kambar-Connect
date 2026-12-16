@@ -1,53 +1,188 @@
-# Kambar-Connect
+# Kambar-Connect (Kasargod Bus Guide)
 
-Kasargod Bus Guide is a mobile-first web app for scheduled private-bus departure times between New Bus Stand and Kambar. It helps passengers quickly find the next bus and browse the full timetable.
+Kasargod Bus Guide is a mobile-first, bilingual community web app for scheduled private-bus departure times between **New Bus Stand (Kasargod)** and **Kambar**. It helps passengers see the next bus in both directions at a glance based on their device's local time, and browse or filter the full daily timetable.
 
-The app includes English and Malayalam text, route search, next-bus status, full timetable cards, bus stop details, and a hidden `/admin` management route. It does not provide live GPS tracking.
+> **Note:** This is a community-maintained timetable, not a live GPS tracker. Timings are approximate and buses may be delayed—please allow extra time.
 
-> Timings may change and buses may be delayed. Please allow extra time.
+## Features
 
-## Stack
+- **Live Dual-Direction Next Bus**: Shows the next departing bus for both `New Bus Stand → Kambar` and `Kambar → New Bus Stand` simultaneously against a live 1-second local clock.
+- **Real-Time Status & Countdowns**: Live countdown badges (`Boarding`, `Soon`, `Upcoming`, `Departed`, or `First bus tomorrow`) that update automatically.
+- **Search & Time Filtering**: Filter services by bus operator name, stop, or departures on/after a chosen time.
+- **Full Timetable & Trip Details**: Browse all daily services (28 outbound, 27 inbound) and inspect route stops and timing notes.
+- **Bilingual UI (English & Malayalam)**: Instant language toggle across all views and labels (`Plus Jakarta Sans` + `Noto Sans Malayalam`).
+- **Offline Fallback**: Falls back to the bundled schedule in `src/data.js` if the backend API is unreachable.
+- **Protected `/admin` Route**: Email/password sign-in with HTTP-only JWT sessions to edit and save the live schedule JSON.
 
-- React 18 + Vite for the frontend
-- Express for the backend API
-- JSON or MongoDB Atlas schedule storage
-- Email/password admin authentication with HTTP-only sessions
-- No live GPS tracking
+## Tech Stack
 
-## Run locally
+- **Frontend**: React 18, Vite 6, vanilla CSS (`src/styles.css`), Vercel Web Analytics (`@vercel/analytics`)
+- **Backend**: Express.js (`server/index.js`) with Node.js ESM
+- **Storage**: MongoDB Atlas (optional) or local JSON file (`server/data/schedule.json`)
+- **Auth**: `bcryptjs` password hashing + `jsonwebtoken` stored in HTTP-only cookies
+- **Deployment**: Ready for Vercel (`vercel.json` + `api/index.js`) or Render (`render.yaml`)
 
-```powershell
-npm install
-npm run server
+## Project Structure
+
+```text
+├── api/index.js              # Vercel serverless entry point
+├── server/
+│   ├── auth.js               # Admin JWT & bcrypt authentication
+│   ├── db.js                 # MongoDB Atlas connection helper
+│   ├── index.js              # Express API & static dist server
+│   ├── schedule.js           # Schedule reading & normalisation helpers
+│   ├── schedule.test.js      # Node built-in test suite
+│   └── data/schedule.json    # Local timetable data
+├── src/
+│   ├── api.js                # /api/schedule fetcher with offline fallback
+│   ├── data.js               # Bundled fallback timetable
+│   ├── main.jsx              # React SPA (Home, Timetable, Details, Admin)
+│   └── styles.css            # Design tokens, responsive layout & animations
+├── index.html
+├── vite.config.js
+├── vercel.json
+└── render.yaml
 ```
 
-Open a second terminal in this folder:
+## Run Locally
 
-```powershell
-npm run dev
+1. Install dependencies:
+
+   ```powershell
+   npm install
+   ```
+
+2. Create a `.env` file from `.env.example` and configure as needed:
+
+   - `MONGODB_URI` — MongoDB Atlas connection string (optional; without it, the app uses `server/data/schedule.json` and env-based admin credentials)
+   - `MONGODB_DB` — Database name (defaults to `kasargod-bus-guide`)
+   - `SESSION_SECRET` — Secret key for signing admin JWT cookies
+   - `ADMIN_EMAIL` & `ADMIN_PASSWORD` — Admin login credentials
+
+3. Start the Express API server:
+
+   ```powershell
+   npm run server
+   ```
+
+4. In a second terminal, start the Vite dev server:
+
+   ```powershell
+   npm run dev
+   ```
+
+5. Open `http://localhost:5173` (Vite proxies `/api` requests to `http://localhost:3001`).
+
+## Scripts
+
+- `npm run dev` — Start Vite development server
+- `npm run server` — Start Express API with file watching (`--watch`)
+- `npm run build` — Build production frontend bundle to `dist/`
+- `npm run preview` — Preview production build locally
+- `npm start` — Run Express server serving both `/api` and `dist/`
+- `npm run test:server` — Run server unit tests (`node --test server/schedule.test.js`)
+
+## API Endpoints
+
+- `GET /api/health` — Service & database health check
+- `GET /api/schedule` — Current schedule and metadata
+- `GET /api/routes/:routeId/trips` — Normalised trips for a specific route direction
+- `POST /api/suggestions` — Submit a short timetable correction message
+- `POST /api/admin/login` — Admin sign-in (sets HTTP-only cookie)
+- `POST /api/admin/logout` — Admin sign-out
+- `GET /api/admin/session` — Verify active admin session
+- `PUT /api/admin/schedule` — Update the live schedule (requires admin auth)
+# Kambar-Connect (Kasargod Bus Guide)
+
+Kasargod Bus Guide is a mobile-first, bilingual community web app for scheduled private-bus departure times between **New Bus Stand (Kasargod)** and **Kambar**. It helps passengers see the next bus in both directions at a glance based on their device's local time, and browse or filter the full daily timetable.
+
+> **Note:** This is a community-maintained timetable, not a live GPS tracker. Timings are approximate and buses may be delayed—please allow extra time.
+
+## Features
+
+- **Live Dual-Direction Next Bus**: Shows the next departing bus for both `New Bus Stand → Kambar` and `Kambar → New Bus Stand` simultaneously against a live 1-second local clock.
+- **Real-Time Status & Countdowns**: Live countdown badges (`Boarding`, `Soon`, `Upcoming`, `Departed`, or `First bus tomorrow`) that update automatically.
+- **Search & Time Filtering**: Filter services by bus operator name, stop, or departures on/after a chosen time.
+- **Full Timetable & Trip Details**: Browse all daily services (28 outbound, 27 inbound) and inspect route stops and timing notes.
+- **Bilingual UI (English & Malayalam)**: Instant language toggle across all views and labels (`Plus Jakarta Sans` + `Noto Sans Malayalam`).
+- **Offline Fallback**: Falls back to the bundled schedule in `src/data.js` if the backend API is unreachable.
+- **Protected `/admin` Route**: Email/password sign-in with HTTP-only JWT sessions to edit and save the live schedule JSON.
+
+## Tech Stack
+
+- **Frontend**: React 18, Vite 6, vanilla CSS (`src/styles.css`), Vercel Web Analytics (`@vercel/analytics`)
+- **Backend**: Express.js (`server/index.js`) with Node.js ESM
+- **Storage**: MongoDB Atlas (optional) or local JSON file (`server/data/schedule.json`)
+- **Auth**: `bcryptjs` password hashing + `jsonwebtoken` stored in HTTP-only cookies
+- **Deployment**: Ready for Vercel (`vercel.json` + `api/index.js`) or Render (`render.yaml`)
+
+## Project Structure
+
+```text
+├── api/index.js              # Vercel serverless entry point
+├── server/
+│   ├── auth.js               # Admin JWT & bcrypt authentication
+│   ├── db.js                 # MongoDB Atlas connection helper
+│   ├── index.js              # Express API & static dist server
+│   ├── schedule.js           # Schedule reading & normalisation helpers
+│   ├── schedule.test.js      # Node built-in test suite
+│   └── data/schedule.json    # Local timetable data
+├── src/
+│   ├── api.js                # /api/schedule fetcher with offline fallback
+│   ├── data.js               # Bundled fallback timetable
+│   ├── main.jsx              # React SPA (Home, Timetable, Details, Admin)
+│   └── styles.css            # Design tokens, responsive layout & animations
+├── index.html
+├── vite.config.js
+├── vercel.json
+└── render.yaml
 ```
 
-Then open the Vite URL shown in the terminal, normally `http://localhost:5173`.
+## Run Locally
 
-The frontend falls back to the bundled community timetable if the API is offline. Update `server/data/schedule.json` with verified bus names and departure times.
+1. Install dependencies:
 
-Create a `.env` file from `.env.example`, then set:
+   ```powershell
+   npm install
+   ```
 
-- `MONGODB_URI` for MongoDB Atlas storage
-- `SESSION_SECRET` for signed admin sessions
-- `ADMIN_EMAIL` and `ADMIN_PASSWORD` for admin login
+2. Create a `.env` file from `.env.example` and configure as needed:
 
-Without `MONGODB_URI`, the app uses the JSON timetable and local environment-based admin login.
+   - `MONGODB_URI` — MongoDB Atlas connection string (optional; without it, the app uses `server/data/schedule.json` and env-based admin credentials)
+   - `MONGODB_DB` — Database name (defaults to `kasargod-bus-guide`)
+   - `SESSION_SECRET` — Secret key for signing admin JWT cookies
+   - `ADMIN_EMAIL` & `ADMIN_PASSWORD` — Admin login credentials
 
-## API
+3. Start the Express API server:
 
-- `GET /api/health` — health check
-- `GET /api/schedule` — current schedule and metadata
-- `GET /api/routes/:routeId/trips` — trips for one direction
-- `POST /api/suggestions` — accepts a short timetable correction for review
-- `POST /api/admin/login` — admin sign-in
-- `POST /api/admin/logout` — admin sign-out
-- `GET /api/admin/session` — verify an admin session
-- `PUT /api/admin/schedule` — save a timetable with admin authentication
-# Kambar-Connect
+   ```powershell
+   npm run server
+   ```
 
+4. In a second terminal, start the Vite dev server:
+
+   ```powershell
+   npm run dev
+   ```
+
+5. Open `http://localhost:5173` (Vite proxies `/api` requests to `http://localhost:3001`).
+
+## Scripts
+
+- `npm run dev` — Start Vite development server
+- `npm run server` — Start Express API with file watching (`--watch`)
+- `npm run build` — Build production frontend bundle to `dist/`
+- `npm run preview` — Preview production build locally
+- `npm start` — Run Express server serving both `/api` and `dist/`
+- `npm run test:server` — Run server unit tests (`node --test server/schedule.test.js`)
+
+## API Endpoints
+
+- `GET /api/health` — Service & database health check
+- `GET /api/schedule` — Current schedule and metadata
+- `GET /api/routes/:routeId/trips` — Normalised trips for a specific route direction
+- `POST /api/suggestions` — Submit a short timetable correction message
+- `POST /api/admin/login` — Admin sign-in (sets HTTP-only cookie)
+- `POST /api/admin/logout` — Admin sign-out
+- `GET /api/admin/session` — Verify active admin session
+- `PUT /api/admin/schedule` — Update the live schedule (requires admin auth)
